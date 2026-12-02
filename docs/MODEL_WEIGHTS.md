@@ -2,16 +2,16 @@
 
 Use the architecture that matches each checkpoint and set the script's `weights_path` or `weight_path` to its local file. The classifiers used for the ImageNet experiments have 1,000 output classes.
 
-| torchvision constructor | Filename used in the experiments | Download |
-| --- | --- | --- |
-| `alexnet` | `alexnet-owt-7be5be79.pth` | [torchvision](https://download.pytorch.org/models/alexnet-owt-7be5be79.pth) |
-| `densenet121` | `densenet121_true.pth` | [Official torchvision weights](https://download.pytorch.org/models/densenet121-a639ec97.pth) |
-| `mobilenet_v2` | `mobilenet_v2-b0353104.pth` | [torchvision](https://download.pytorch.org/models/mobilenet_v2-b0353104.pth) |
-| `resnet18` | `resnet18-offical.pth` | [torchvision](https://download.pytorch.org/models/resnet18-f37072fd.pth), with the original local filename shown at left |
-| `vit_b_16` | `vit_b_16-c867db91.pth` | [torchvision](https://download.pytorch.org/models/vit_b_16-c867db91.pth) |
-| `vit_b_32` | `vit_b_32-d86f8d99.pth` | [torchvision](https://download.pytorch.org/models/vit_b_32-d86f8d99.pth) |
+| torchvision constructor | Filename used in the experiments | Download                                                                                                                 |
+| ----------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `alexnet`               | `alexnet-owt-7be5be79.pth`       | [torchvision](https://download.pytorch.org/models/alexnet-owt-7be5be79.pth)                                              |
+| `densenet121`           | `densenet121_true.pth`           | [Official torchvision weights](https://download.pytorch.org/models/densenet121-a639ec97.pth)                             |
+| `mobilenet_v2`          | `mobilenet_v2-b0353104.pth`      | [torchvision](https://download.pytorch.org/models/mobilenet_v2-b0353104.pth)                                             |
+| `resnet18`              | `resnet18-offical.pth`           | [torchvision](https://download.pytorch.org/models/resnet18-f37072fd.pth), with the original local filename shown at left |
+| `vit_b_16`              | `vit_b_16-c867db91.pth`          | [torchvision](https://download.pytorch.org/models/vit_b_16-c867db91.pth)                                                 |
+| `vit_b_32`              | `vit_b_32-d86f8d99.pth`          | [torchvision](https://download.pytorch.org/models/vit_b_32-d86f8d99.pth)                                                 |
 
-The SHA-256 values below are for the local experiment files inspected during packaging. The official DenseNet-121 download and the local densenet121_true.pth file have different checksums:
+The SHA-256 values below are for the local experiment files inspected during packaging.
 
 ```text
 alexnet-owt-7be5be79.pth    7be5be791159472b1fbf3c69796f7cb30dca7ad8466c2df70058c37116cdee02
