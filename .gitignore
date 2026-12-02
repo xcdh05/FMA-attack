@@ -1,0 +1,23 @@
+# Python and IDE files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+
+# Local data, model weights, and experiment output
+/data/
+/checkpoints/
+/weights/
+/outputs/
+/results/
+/logs/
+*.pth
+*.pt
+*.ckpt
+*.safetensors

@@ -1,0 +1,8 @@
+# Recorded versions of the third-party packages imported directly by the scripts.
+# Install the appropriate CUDA or CPU builds of torch and torchvision first.
+torch==2.13.0
+torchvision==0.28.0
+numpy==2.4.6
+Pillow==11.1.0
+scikit-image==0.26.0
+lpips==0.1.4
