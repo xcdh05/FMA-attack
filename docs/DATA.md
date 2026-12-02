@@ -1,6 +1,6 @@
 # Data preparation
 
-The scripts expect a directory of original RGB images and a separate directory for each run's generated images. Obtain the input images under the [ImageNet access terms](https://www.image-net.org/download.php). The experiment notes specify a fixed 1,000-image set. The local directory inspected during packaging contained 100 RGB PNG files at 224 × 224, so use the full recorded set when reproducing a 1,000-image result. This repository does not include the image list for that full set.
+The scripts expect a directory of original RGB images and a separate directory for each run's generated images. Obtain the input images under the [ImageNet access terms](https://www.image-net.org/download.php). The experiment protocol specifies a fixed set of 1,000 ImageNet images. Use the same set across all comparisons. The repository does not provide the list of image identifiers.
 
 Example layout for local inputs and outputs:
 
