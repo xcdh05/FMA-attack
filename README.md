@@ -1,6 +1,6 @@
 # FMA
 
-Python scripts for the FMA paper experiments on white-box robustness of ImageNet image classifiers. The repository includes FMA, five untargeted baselines, and three image-quality metrics.
+Python scripts for the FMA paper evaluation of top-1 prediction changes on the NIPS 2017 competition DEV set. The repository includes FMA, five untargeted baselines, and three image-quality metrics.
 
 | Directory | Contents |
 | --- | --- |
@@ -8,30 +8,42 @@ Python scripts for the FMA paper experiments on white-box robustness of ImageNet
 | [baselines/](baselines/) | FGSM, FSA, PGD, AutoAttack, and Sigma-Zero |
 | [evaluation/](evaluation/) | PSNR, SSIM, and LPIPS for pairs of original and generated images |
 | [docs/](docs/) | Experiment configuration, data preparation, and model checkpoint details |
+| [results/](results/) | Supplementary article data omitted from the paper because of page limits: [AlexNet](results/AlexNet.xlsx), [MobileNetV2](results/MobileNetV2.xlsx), and [ViT-B/32](results/ViT-B32.xlsx) results |
 
 ## Setup
 
-The recorded environment uses Python 3.11.16, PyTorch 2.13.0+cu126, and torchvision 0.28.0+cu126. In a separate environment, use the [PyTorch installation guide](https://pytorch.org/get-started/locally/) to install compatible PyTorch and torchvision builds. To match the recorded CUDA environment, use the corresponding wheels from the original environment or the official index if available. Then install the remaining dependencies from the repository root.
+The experiments used Python 3.11.16, PyTorch 2.13.0+cu126, and torchvision 0.28.0+cu126 in an isolated Python environment. The matching PyTorch builds were installed with the commands below.
+
+### CUDA 12.6
+```powershell
+python -m pip install torch==2.13.0+cu126 torchvision==0.28.0+cu126 --index-url https://download.pytorch.org/whl/cu126
+```
+
+### CPU
+```powershell
+python -m pip install torch==2.13.0 torchvision==0.28.0 --index-url https://download.pytorch.org/whl/cpu
+```
+
+The other dependencies were installed from the repository root with:
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-The scripts select CUDA when available. Use the same package builds and device settings as the original run when reproducing a reported result.
+The scripts use CUDA when available and fall back to CPU.
 
-## Run an FMA experiment
+## FMA Experiment
 
-1. Obtain [original images and a class-index file](docs/DATA.md) and the [checkpoint for your model](docs/MODEL_WEIGHTS.md).
-2. Open [attacks/FMA.py](attacks/FMA.py) and replace each `……` placeholder with a local path. The default constructor is AlexNet with 1,000 ImageNet classes. For another model, update the torchvision import, `model_current`, and `weights_path` together.
-3. For the recommended AlexNet experiment, set `fft_radius = 25` and `high_freq_ratio = 0.20`. Set a separate output directory for each model and parameter combination.
-4. Run the script from the repository root.
+The evaluation used the 1,000-image DEV set and official torchvision checkpoints described in [data preparation](docs/DATA.md) and [model checkpoints](docs/MODEL_WEIGHTS.md). FMA was evaluated at 224 × 224 RGB resolution. The selected CNN configuration was `fft_radius = 25` and `high_freq_ratio = 0.20`. The selected ViT configuration used radius 25 and support fraction 0.55. The full parameter grids and selection procedure are in the [experiment guide](docs/EXPERIMENTS.md).
+
+For an FMA run, the image directory, output directory, checkpoint, and class-index JSON path were set in [FMA.py](attacks/FMA.py). Runs were launched from the repository root:
 
 ```powershell
 python attacks/FMA.py
 ```
 
-FMA saves generated images and prints the rate at which the model prediction changes relative to the original images. See [the experiment guide](docs/EXPERIMENTS.md) for the full parameter grids, baseline entry points, and image-quality evaluation instructions.
+FMA saves 224 × 224 RGB images and reports the rate at which the model's top-1 prediction changes relative to the clean input. See [the experiment guide](docs/EXPERIMENTS.md) for the full parameter grids, baseline settings, and image-quality evaluation protocol.
 
 ## Research materials
 
-The data, checkpoints, and generated images are stored separately. See the [data guide](docs/DATA.md) and [checkpoint guide](docs/MODEL_WEIGHTS.md) for the expected inputs. For baseline citations, use the original papers for the methods you report.
+The data, checkpoints, generated images, and supplementary result workbooks are stored in their respective directories. Dataset, checkpoint, and method references are listed in [DATA.md](docs/DATA.md), [MODEL_WEIGHTS.md](docs/MODEL_WEIGHTS.md), and [REFERENCES.md](docs/REFERENCES.md). Repository citation metadata is in [CITATION.cff](CITATION.cff).

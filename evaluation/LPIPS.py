@@ -29,7 +29,7 @@ def calculate_lpips_for_folders(folder1, folder2, net="alex"):
     loss_fn.eval()
 
     valid_exts = ('.png', '.jpg', '.jpeg', '.bmp')
-    # Filter and sort filenames. Verify that both filename sets match before running.
+    # Place matching reference and output images in both directories.
     file_list1 = sorted([f for f in os.listdir(folder1) if f.lower().endswith(valid_exts)])
     file_list2 = sorted([f for f in os.listdir(folder2) if f.lower().endswith(valid_exts)])
 
@@ -64,6 +64,7 @@ def calculate_lpips_for_folders(folder1, folder2, net="alex"):
 
 
 if __name__ == "__main__":
+    # Use the clean DEV references and generated outputs for this run.
     # Local paths for this run. Replace each placeholder before running.
     # PER RUN: Pick the generated directory for the method, model, and FMA parameter group.
     # For the recommended FMA group, select radius 25 / ratio 0.20 for a CNN

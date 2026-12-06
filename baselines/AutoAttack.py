@@ -22,7 +22,7 @@ folder_path = r"……"  # Input directory containing the original experiment im
 save_path_for_adversarial_samples = r"……"  # Output directory for generated images. Change it for each run.
 weights_path = r"……"  # Checkpoint file for the selected model. Change it when switching models.
 
-# PER RUN: Review these settings against the run record when reproducing a prior experiment.
+# Set these values for the selected model and run.
 NORM = "Linf"                    # Perturbation norm: "Linf" or "L2".
 EPS = 32 / 255                   # Perturbation budget in [0, 1] pixel space.
 STEP_SIZE = 1 / 255              # Perturbation step size.
@@ -1602,7 +1602,7 @@ if __name__ == "__main__":
 
         adv_batch = attack(img_batch, pred_labels)
 
-        # Convert to uint8 and evaluate the quantized images.
+        # Save and score the 8-bit RGB candidates used by the paper's output-level comparison.
         adv_uint8 = torch.clamp(torch.round(adv_batch * 255.0), 0, 255).to(torch.uint8)
         adv_quant_float = adv_uint8.float() / 255.0
 

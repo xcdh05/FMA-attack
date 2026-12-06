@@ -1,8 +1,8 @@
 # Data preparation
 
-The scripts expect a directory of original RGB images and a separate directory for each run's generated images. Obtain the input images under the [ImageNet access terms](https://www.image-net.org/download.php). The experiment protocol specifies a fixed set of 1,000 ImageNet images. Use the same set across all comparisons. The repository does not provide the list of image identifiers.
+The experiments used the 1,000-image development set (DEV) provided for the NIPS 2017 Adversarial Attacks and Defences Competition. Kurakin et al. (2018), listed in [REFERENCES.md](REFERENCES.md), describe the competition and dataset. The source images were organized as a flat directory of RGB PNG files with numeric filenames and 224 × 224-pixel dimensions.
 
-Example layout for local inputs and outputs:
+Example layout:
 
 ```text
 data/
@@ -13,11 +13,11 @@ data/
 checkpoints/
   alexnet-owt-7be5be79.pth
 outputs/
-  fma_alexnet_r25_ratio0.20/
+  fma_alexnet_r25_q0.20/
     0001.png
     0002.png
 ```
 
-Keep the original input folder flat. Use PNG files with numeric identifiers in their names because several scripts sort filenames by their digits. When a script has a `json_absolute_path` setting, point it to the class-index JSON used with the selected checkpoint. It maps model class indices to labels and is separate from image-level ground truth.
+Each run used an image directory, class-index JSON path where required, a checkpoint matching the model constructor, and a separate output directory for its model, method, and parameter configuration.
 
-Before running a metric, compare the original and generated filename sets. For SSIM also verify listing order as described in the [experiment guide](EXPERIMENTS.md). Keep datasets, checkpoints, and raw outputs outside the files committed to Git.
+Image-quality evaluation used the clean DEV images as references and the generated images as outputs. Script settings and run commands are listed in [EXPERIMENTS.md](EXPERIMENTS.md).

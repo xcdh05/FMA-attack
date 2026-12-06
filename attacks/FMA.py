@@ -11,10 +11,10 @@ import torch.nn as nn
 from torchvision import transforms
 from torchvision.models import alexnet
 
-# PER RUN: Use the paper's fixed 1,000 original images. The model has 1,000 ImageNet classes.
-# CNN sweep: radius 5 to 40 in steps of 5; ratio 0.05 to 0.40 in steps of 0.05.
-# ViT sweep: radius 20 to 55 in steps of 5; ratio 0.20 to 0.55 in steps of 0.05.
-# Recommended settings (radius, ratio): CNN (25, 0.20), ViT (25, 0.55).
+# Use the complete 1,000-image NIPS 2017 DEV set. The evaluated models have 1,000 ImageNet classes.
+# CNN grid: radius 5 to 40 frequency bins; support fraction q 0.05 to 0.40.
+# ViT grid: radius 20 to 55 frequency bins; support fraction q 0.25 to 0.60.
+# Selected paper settings (radius, q): CNN (25, 0.20), ViT (25, 0.55).
 # Each grid has 64 combinations per model. Run one model and one combination at a time.
 
 # ======================== Experiment configuration ========================
@@ -37,10 +37,9 @@ eval_transform = transforms.Compose([
 iteration_step_size = 0.001
 max_num_iterative = 200
 
-# PER RUN: Set both mask parameters for the selected experiment.
-# Replace the fft_radius expression below with the radius for the selected group.
-fft_radius = int(np.sqrt(224 * 224 * 0.5 / math.pi))  # High-pass filter radius (pixels).
-high_freq_ratio = 0.2  # Fraction of pixels retained by the high-frequency mask.
+# PER RUN: Set radius r in frequency bins and support fraction q for the selected model family.
+fft_radius = 20  # Current working value; use 25 for either selected paper configuration.
+high_freq_ratio = 0.2  # Support fraction q, applied separately to each RGB channel.
 
 # PER RUN (model changes): Update this constructor, its torchvision import, and weights_path together.
 # The default constructor uses the AlexNet ImageNet checkpoint listed in docs/MODEL_WEIGHTS.md.
@@ -404,22 +403,22 @@ class PGD(Attack):
         # Preallocate the channel bounds to avoid repeated slicing and copying.
         self._img_min = torch.tensor([-2.1179, -2.0357, -1.8044], device=self.device).view(1, 3, 1, 1)
         self._img_max = torch.tensor([2.2489, 2.4285, 2.64], device=self.device).view(1, 3, 1, 1)
-        # PER RUN (budget changes): The active per-channel perturbation bound is set here.
-        # Current setting: 32.
-        # Tampering intensity is 32
+        # PER RUN (budget changes): Active per-channel perturbation bound, in 8-bit pixel levels.
+        # Current bound: 32 pixel levels per channel.
+        # Per-channel perturbation bound: 32 pixel levels.
         self._delta_bound = torch.tensor([0.54784, 0.56000, 0.55744], device=self.device).view(1, 3, 1, 1)
 
-        # # Tampering intensity is 8
+        # # Per-channel perturbation bound: 8 pixel levels.
         # self._delta_bound = torch.tensor([0.13699, 0.14005, 0.13943], device=self.device).view(1, 3, 1, 1)
-        # # Tampering intensity is 6
+        # # Per-channel perturbation bound: 6 pixel levels.
         # self._delta_bound = torch.tensor([0.10274, 0.10504, 0.10456], device=self.device).view(1, 3, 1, 1)
-        # # Tampering intensity is 4
+        # # Per-channel perturbation bound: 4 pixel levels.
         # self._delta_bound = torch.tensor([0.06849, 0.07002, 0.06970], device=self.device).view(1, 3, 1, 1)
-        # # Tampering intensity is 3
+        # # Per-channel perturbation bound: 3 pixel levels.
         # self._delta_bound = torch.tensor([0.05137, 0.05252, 0.05228], device=self.device).view(1, 3, 1, 1)
-        # # Tampering intensity is 2
+        # # Per-channel perturbation bound: 2 pixel levels.
         # self._delta_bound = torch.tensor([0.03424, 0.03501, 0.03485], device=self.device).view(1, 3, 1, 1)
-        # # Tampering intensity is 1
+        # # Per-channel perturbation bound: 1 pixel level.
         # self._delta_bound = torch.tensor([0.01712, 0.01750, 0.01742], device=self.device).view(1, 3, 1, 1)
 
         self._loss = nn.CrossEntropyLoss()
@@ -528,7 +527,7 @@ if __name__ == "__main__":
         actual_image = np.array(image_rgb_pil)
         actual_image_matrix = np.transpose(actual_image, (2, 0, 1)).astype(np.float64)
 
-        # Build the high-frequency pixel mask (1, 3, 224, 224) with the high-pass filter.
+        # Build one fixed spatial support mask per RGB channel (1, 3, 224, 224).
         hf_mask = get_high_freq_mask(actual_image_matrix, fft_radius, high_freq_ratio, device)
 
         actual_image_transform_matrix = np.empty((3, 224, 224), dtype=np.float64)
@@ -538,7 +537,7 @@ if __name__ == "__main__":
 
         image_tensor = data_transform(image_rgb_pil).unsqueeze(0).to(device)
 
-        # Predict the original label using the same preprocessing as the original implementation.
+        # Use the clean-image top-1 prediction as the untargeted reference label.
         img_for_pred = data_transform(raw_img).unsqueeze(0).to(device)
         with torch.no_grad():
             output = model(img_for_pred).squeeze(0)

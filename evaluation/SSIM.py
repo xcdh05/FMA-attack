@@ -4,14 +4,14 @@ from skimage import io
 from skimage.metrics import structural_similarity as ssim
 
 
-# Compute SSIM with the original window size used in the paper.
+# Compute SSIM with this script's configured 3-pixel window.
 def calculate_ssim(img1, img2):
     return ssim(img1, img2, win_size=3)
 
 
 # Compute SSIM for paired images in two directories.
 def calculate_ssim_for_folders(folder1, folder2):
-    # This script pairs files in os.listdir order. Verify that paired filenames match.
+    # Place matching reference and output files in the same order in both directories.
     file_list1 = os.listdir(folder1)
     file_list2 = os.listdir(folder2)
 
@@ -22,7 +22,7 @@ def calculate_ssim_for_folders(folder1, folder2):
     ssim_results = []
     total_ssim = 0  # Sum of all computed SSIM values.
 
-    # Iterate over the directory entries in their returned order.
+    # Keep both directory listings in matching order before interpreting the scores.
     for file_name1, file_name2 in zip(file_list1, file_list2):
         # Only evaluate pairs with supported image filename extensions.
         if file_name1.endswith(('.png', '.jpg', '.jpeg', '.bmp')) and file_name2.endswith(
@@ -54,6 +54,7 @@ def calculate_ssim_for_folders(folder1, folder2):
     return ssim_results, average_ssim
 
 
+# Use the clean DEV references and generated 224 x 224 outputs for this run.
 # Local paths for this run. Replace each placeholder before running.
 # PER RUN: Pick the generated directory for the method, model, and FMA parameter group.
 # For the recommended FMA group, select radius 25 / ratio 0.20 for a CNN

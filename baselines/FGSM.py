@@ -433,9 +433,9 @@ def main():
         transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
     ])
 
-    # PER RUN: Verify the budget and step size against the recorded experiment.
-    degree = 32  # Budget setting used to derive the candidate iteration limit.
-    iteration_step_size = 0.001  # Increment between candidate step sizes.
+    # Compute one clean-input gradient, then test candidates with increasing magnitudes.
+    degree = 32  # Maximum perturbation budget in 8-bit pixel levels.
+    iteration_step_size = 0.001  # Increment between candidate magnitudes.
     max_num_iterative = int(degree / 255 * (2.4285 - (-2.0357)) / iteration_step_size)
     print(f"max_num_iterative: {max_num_iterative}")
 
@@ -485,9 +485,9 @@ def main():
         # Open each image only once.
         with Image.open(image_path) as raw_img:
             raw_rgb = raw_img.convert("RGB")
-            # Preserve the original preprocessing for the initial prediction (bilinear resize).
+            # Compute the clean-image prediction using the configured torchvision preprocessing.
             img_for_label = data_transform(raw_rgb).unsqueeze(0).to(device)
-            # Preserve the separate PIL resize used to prepare the image array and input tensor.
+            # Prepare the RGB array used to construct and save candidate images.
             resized_rgb = raw_rgb.resize((224, 224))
 
         actual_image = np.array(resized_rgb)  # (224, 224, 3), uint8
