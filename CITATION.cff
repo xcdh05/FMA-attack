@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as follows."
+type: software
+title: "FMA: Fourier-Masked Attack"
+authors:
+  - name: xcdh05
+repository-code: "https://github.com/xcdh05/FMA-attack"
+keywords:
+  - adversarial attacks
+  - image classification
+  - Fourier analysis
+  - robustness evaluation

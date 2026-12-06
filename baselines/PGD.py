@@ -28,12 +28,8 @@ eval_transform = transforms.Compose([
     transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
 ])
 
-# This legacy degree value is only used by the commented iteration formula below.
-degree = 8
-
-# PER RUN: Verify the step size and iteration limit against the run record.
+# Set the step size and iteration limit for this run.
 iteration_step_size = 0.001
-# max_num_iterative = int(degree / 255 * (2.4285 - (-2.0357)) / iteration_step_size)
 max_num_iterative = 100
 
 # PER RUN (model changes): Update this constructor, its torchvision import, and weights_path together.
@@ -357,27 +353,25 @@ class PGD(Attack):
         # Preallocate the channel bounds to avoid repeated slicing and copying.
         self._img_min = torch.tensor([-2.1179, -2.0357, -1.8044], device=self.device).view(1, 3, 1, 1)
         self._img_max = torch.tensor([2.2489, 2.4285, 2.64], device=self.device).view(1, 3, 1, 1)
-        # PER RUN (budget changes): The active per-channel perturbation bound is set here.
-        # Current setting: 32.
-        # Tampering intensity is 32
+        # Set the active per-channel perturbation bound in 8-bit pixel levels.
         self._delta_bound = torch.tensor([0.54784, 0.56000, 0.55744], device=self.device).view(1, 3, 1, 1)
 
-        # # Tampering intensity is 8
+        # # Per-channel perturbation bound: 8 pixel levels.
         # self._delta_bound = torch.tensor([0.13699, 0.14005, 0.13943], device=self.device).view(1, 3, 1, 1)
 
-        # # Tampering intensity is 6
+        # # Per-channel perturbation bound: 6 pixel levels.
         # self._delta_bound = torch.tensor([0.10274, 0.10504, 0.10456], device=self.device).view(1, 3, 1, 1)
 
-        # # Tampering intensity is 4
+        # # Per-channel perturbation bound: 4 pixel levels.
         # self._delta_bound = torch.tensor([0.06849, 0.07002, 0.06970], device=self.device).view(1, 3, 1, 1)
 
-        # # Tampering intensity is 3
+        # # Per-channel perturbation bound: 3 pixel levels.
         # self._delta_bound = torch.tensor([0.05137, 0.05252, 0.05228], device=self.device).view(1, 3, 1, 1)
 
-        # # Tampering intensity is 2
+        # # Per-channel perturbation bound: 2 pixel levels.
         # self._delta_bound = torch.tensor([0.03424, 0.03501, 0.03485], device=self.device).view(1, 3, 1, 1)
 
-        # # Tampering intensity is 1
+        # # Per-channel perturbation bound: 1 pixel level.
         # self._delta_bound = torch.tensor([0.01712, 0.01750, 0.01742], device=self.device).view(1, 3, 1, 1)
 
         self._loss = nn.CrossEntropyLoss()
@@ -475,7 +469,7 @@ if __name__ == "__main__":
 
         image_tensor = data_transform(image_rgb_pil).unsqueeze(0).to(device)
 
-        # Predict the original label using the same preprocessing as the original implementation.
+        # Use the clean-image top-1 prediction as the untargeted reference label.
         img_for_pred = data_transform(raw_img).unsqueeze(0).to(device)
         with torch.no_grad():
             output = model(img_for_pred).squeeze(0)

@@ -20,12 +20,12 @@ def sort_func(file_name):
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
 # Local paths for this run. Replace each placeholder before running.
-actual_images_folder_absolute_path = r"……"  # Input directory containing the original PNG images.
+actual_images_folder_absolute_path = r"……"  # Input directory containing the 224 x 224 clean DEV reference PNGs.
 # PER RUN: Pick the generated directory for the method, model, and FMA parameter group.
 # For the recommended FMA group, select radius 25 / ratio 0.20 for a CNN
 # or radius 25 / ratio 0.55 for a ViT. Results are printed to the terminal.
 attack_sample_folder_absolute_path = r"……"  # Input directory containing the generated PNG images for this run.
-# Before running, verify that every original PNG has a same-named output with the same dimensions.
+# The paper pairs by filename and uses same-sized image arrays for PSNR.
 image_files = sorted([f for f in os.listdir(actual_images_folder_absolute_path) if f.endswith('.png')], key=sort_func)
 
 # Record the total number of original images

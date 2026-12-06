@@ -16,6 +16,10 @@ venv/
 /weights/
 /outputs/
 /results/
+!/results/
+!/results/ViT-B32.xlsx
+!/results/AlexNet.xlsx
+!/results/MobileNetV2.xlsx
 /logs/
 *.pth
 *.pt

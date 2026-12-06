@@ -9,9 +9,9 @@ from torchvision.models import alexnet
 
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
-# PER RUN (reproducing a prior run): Confirm the input size in this transform and in main().
+# The paper's saved inputs and outputs are 224 × 224 pixels; keep this transform in sync with main().
 data_transform = transforms.Compose([
-    transforms.Resize((299, 299)),
+    transforms.Resize((224, 224)),
     transforms.ToTensor(),
 ])
 
@@ -98,7 +98,7 @@ class SigmaZeroAttacker:
 actual_images_folder = Path(r"……")  # Input directory containing the original PNG images.
 output_directory = Path(r"……")  # Output directory for generated PNG images. Change it for each run.
 weight_path = Path(r"……")  # Checkpoint file for the selected model. Change it when switching models.
-k = 100  # PER RUN: Verify the L0 budget against the recorded experiment.
+k = 100  # Maximum number of changed pixel-channel values.
 
 
 def main() -> None:
@@ -120,7 +120,7 @@ def main() -> None:
     for img_path in image_files:
         print(f"Processing: {img_path.name} | k={k}", flush=True)
         with Image.open(img_path) as image:
-            raw_image = image.convert("RGB").resize((299, 299))  # Match the size in data_transform.
+            raw_image = image.convert("RGB").resize((224, 224))  # Match the size in data_transform.
         raw_np_orig = np.asarray(raw_image)
         input_tensor = data_transform(raw_image).unsqueeze(0).to(device)
 
