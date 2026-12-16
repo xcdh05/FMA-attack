@@ -33,8 +33,10 @@ def calculate_lpips_for_folders(folder1, folder2, net="alex"):
     file_list1 = sorted([f for f in os.listdir(folder1) if f.lower().endswith(valid_exts)])
     file_list2 = sorted([f for f in os.listdir(folder2) if f.lower().endswith(valid_exts)])
 
-    if len(file_list1) != len(file_list2):
-        raise ValueError("The two directories contain different numbers of images.")
+    if file_list1 != file_list2:
+        missing = sorted(set(file_list1) - set(file_list2))
+        extra = sorted(set(file_list2) - set(file_list1))
+        raise ValueError(f"Image filenames differ. Missing outputs: {missing}; extra outputs: {extra}")
 
     lpips_results = []
     total_lpips = 0.0

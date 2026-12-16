@@ -38,8 +38,8 @@ iteration_step_size = 0.001
 max_num_iterative = 200
 
 # PER RUN: Set radius r in frequency bins and support fraction q for the selected model family.
-fft_radius = 20  # Current working value; use 25 for either selected paper configuration.
-high_freq_ratio = 0.2  # Support fraction q, applied separately to each RGB channel.
+fft_radius = 25  # Paper-selected radius for both CNNs and ViTs.
+high_freq_ratio = 0.20  # Paper-selected CNN q; set to 0.55 for the selected ViT configuration.
 
 # PER RUN (model changes): Update this constructor, its torchvision import, and weights_path together.
 # The default constructor uses the AlexNet ImageNet checkpoint listed in docs/MODEL_WEIGHTS.md.

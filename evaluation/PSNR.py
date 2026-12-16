@@ -26,7 +26,12 @@ actual_images_folder_absolute_path = r"……"  # Input directory containing the
 # or radius 25 / ratio 0.55 for a ViT. Results are printed to the terminal.
 attack_sample_folder_absolute_path = r"……"  # Input directory containing the generated PNG images for this run.
 # The paper pairs by filename and uses same-sized image arrays for PSNR.
-image_files = sorted([f for f in os.listdir(actual_images_folder_absolute_path) if f.endswith('.png')], key=sort_func)
+image_files = sorted([f for f in os.listdir(actual_images_folder_absolute_path) if f.lower().endswith('.png')], key=sort_func)
+output_files = sorted([f for f in os.listdir(attack_sample_folder_absolute_path) if f.lower().endswith('.png')], key=sort_func)
+if image_files != output_files:
+    missing = sorted(set(image_files) - set(output_files))
+    extra = sorted(set(output_files) - set(image_files))
+    raise ValueError(f"Image filenames differ. Missing outputs: {missing}; extra outputs: {extra}")
 
 # Record the total number of original images
 image_num = 0

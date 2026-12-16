@@ -11,39 +11,29 @@ def calculate_ssim(img1, img2):
 
 # Compute SSIM for paired images in two directories.
 def calculate_ssim_for_folders(folder1, folder2):
-    # Place matching reference and output files in the same order in both directories.
-    file_list1 = os.listdir(folder1)
-    file_list2 = os.listdir(folder2)
+    valid_exts = ('.png', '.jpg', '.jpeg', '.bmp')
+    file_list1 = sorted(f for f in os.listdir(folder1) if f.lower().endswith(valid_exts))
+    file_list2 = sorted(f for f in os.listdir(folder2) if f.lower().endswith(valid_exts))
 
-    # Check that both directories contain the same number of entries.
-    if len(file_list1) != len(file_list2):
-        raise ValueError("The two directories contain different numbers of entries.")
+    if file_list1 != file_list2:
+        missing = sorted(set(file_list1) - set(file_list2))
+        extra = sorted(set(file_list2) - set(file_list1))
+        raise ValueError(f"Image filenames differ. Missing outputs: {missing}; extra outputs: {extra}")
 
     ssim_results = []
     total_ssim = 0  # Sum of all computed SSIM values.
 
-    # Keep both directory listings in matching order before interpreting the scores.
-    for file_name1, file_name2 in zip(file_list1, file_list2):
-        # Only evaluate pairs with supported image filename extensions.
-        if file_name1.endswith(('.png', '.jpg', '.jpeg', '.bmp')) and file_name2.endswith(
-                ('.png', '.jpg', '.jpeg', '.bmp')):
-            # Build the full file paths for this pair.
-            img1_path = os.path.join(folder1, file_name1)
-            img2_path = os.path.join(folder2, file_name2)
+    for file_name in file_list1:
+        img1_path = os.path.join(folder1, file_name)
+        img2_path = os.path.join(folder2, file_name)
 
-            # Read the paired images.
-            img1 = io.imread(img1_path)
-            img2 = io.imread(img2_path)
+        img1 = io.imread(img1_path)
+        img2 = io.imread(img2_path)
+        ssim_value = calculate_ssim(img1, img2)
 
-            # Compute SSIM.
-            ssim_value = calculate_ssim(img1, img2)
-
-            # Save the result for this pair.
-            ssim_results.append((file_name1, file_name2, ssim_value))
-            total_ssim += ssim_value
-
-            # Print the result for the current pair.
-            print(f"{file_name1} vs. {file_name2} | SSIM: {ssim_value}")
+        ssim_results.append((file_name, file_name, ssim_value))
+        total_ssim += ssim_value
+        print(f"{file_name} | SSIM: {ssim_value}")
 
     # Compute the mean SSIM.
     average_ssim = total_ssim / len(ssim_results) if ssim_results else 0
